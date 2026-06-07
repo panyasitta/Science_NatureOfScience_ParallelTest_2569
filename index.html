@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <title>แบบทดสอบ ธรรมชาติของวิทยาศาสตร์</title>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
     <style>
+        #main-wrapper { display: none; }
         body { font-family: 'Sarabun', sans-serif; background-color: #f4f7f6; padding: 20px; color: #333; }
         .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
         .header { text-align: center; border-bottom: 2px solid #0056b3; margin-bottom: 30px; }
@@ -22,69 +22,73 @@
 </head>
 <body>
 
-<div class="container">
-    <div class="header">
-        <h1>แบบทดสอบ ธรรมชาติของวิทยาศาสตร์</h1>
-        <p>โรงเรียนทุ่งเสลี่ยมชนูปถัมภ์</p>
-    </div>
+<div id="main-wrapper">
+    <div class="container">
+        <div class="header">
+            <h1>แบบทดสอบ ธรรมชาติของวิทยาศาสตร์</h1>
+            <p>โรงเรียนทุ่งเสลี่ยมชนูปถัมภ์</p>
+        </div>
 
-    <div id="app-warning">
-        <h2>⚠️ กรุณาเปิดผ่านเบราว์เซอร์หลัก</h2>
-        <p>ตรวจพบว่าคุณเปิดผ่าน LINE หรือ Facebook ทำให้ระบบทำงานไม่สมบูรณ์</p>
-    </div>
+        <div id="app-warning">
+            <h2>⚠️ กรุณาเปิดผ่านเบราว์เซอร์หลัก</h2>
+            <p>ระบบตรวจพบว่าคุณเปิดผ่าน LINE หรือ Facebook ทำให้ไม่สามารถทำข้อสอบได้</p>
+            <p><strong>วิธีแก้ไข:</strong> กดจุด 3 จุดมุมขวาบน แล้วเลือก <strong>"เปิดในเบราว์เซอร์"</strong></p>
+        </div>
 
-    <div id="intro">
-        <p><b>ข้อควรระวัง:</b> หากคุณสลับหน้าต่าง ย่อหน้าจอ หรือ <b>"ออกจากโหมดเต็มหน้าจอ"</b> คำตอบทั้งหมดของคุณจะถูกล้างทันที!</p>
-        <button onclick="startExam()">เริ่มทำข้อสอบ</button>
-    </div>
+        <div id="intro">
+            <p><b>ข้อควรระวัง:</b> ห้ามสลับหน้าจอหรือย่อจอ หากทำระบบจะล้างคำตอบทันที!</p>
+            <button onclick="startExam()">เริ่มทำข้อสอบ</button>
+        </div>
 
-    <div id="quiz-content">
-        <form id="quizForm">
-            <div id="mcq-container"></div>
-            <h3>ตอนที่ 2: อัตนัย (10 คะแนน)</h3>
-            <div class="question-block">
-                <p>1. การทำงานร่วมกันระหว่างคณะโบราณคดี คณะแพทย์ MTEC และผู้เชี่ยวชาญจากออสเตรเลีย สะท้อนลักษณะของ "องค์กรทางวิทยาศาสตร์" อย่างไร? (5 คะแนน)</p>
-                <textarea id="subj1"></textarea>
-            </div>
-            <div class="question-block">
-                <p>2. การที่รัทเธอร์ฟอร์ดกล้าเสนอทฤษฎีเรื่องนิวเคลียสที่ขัดแย้งกับความเชื่อเดิมในยุคนั้น แสดงถึง "จิตวิทยาศาสตร์" ในเรื่องใด? (5 คะแนน)</p>
-                <textarea id="subj2"></textarea>
-            </div>
-            <button type="button" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน</button>
-        </form>
+        <div id="quiz-content">
+            <form id="quizForm">
+                <div id="mcq-container"></div>
+                <h3>ตอนที่ 2: อัตนัย (10 คะแนน)</h3>
+                <div class="question-block">
+                    <p>1. การทำงานร่วมกันระหว่างคณะโบราณคดี คณะแพทย์ MTEC และผู้เชี่ยวชาญจากออสเตรเลีย สะท้อนลักษณะของ "องค์กรทางวิทยาศาสตร์" อย่างไร? (5 คะแนน)</p>
+                    <textarea id="subj1"></textarea>
+                </div>
+                <div class="question-block">
+                    <p>2. การที่รัทเธอร์ฟอร์ดกล้าเสนอทฤษฎีเรื่องนิวเคลียสที่ขัดแย้งกับความเชื่อเดิมในยุคนั้น แสดงถึง "จิตวิทยาศาสตร์" ในเรื่องใด? (5 คะแนน)</p>
+                    <textarea id="subj2"></textarea>
+                </div>
+                <button type="button" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน</button>
+            </form>
+        </div>
+        <div id="result"></div>
     </div>
-    <div id="result"></div>
 </div>
 
 <script>
+    // ตรวจสอบตั้งแต่โหลดหน้าเว็บ (ต้องอยู่บนสุดของ script)
+    window.onload = function() {
+        const ua = navigator.userAgent.toLowerCase();
+        const isApp = (ua.includes('line/') || ua.includes('fban/') || ua.includes('messenger/') || ua.includes('fbav/'));
+        
+        if (isApp) {
+            document.getElementById('main-wrapper').style.display = 'block';
+            document.getElementById('app-warning').style.display = 'block';
+            document.getElementById('intro').style.display = 'none';
+        } else {
+            document.getElementById('main-wrapper').style.display = 'block';
+        }
+    };
+
     let isExamStarted = false;
 
-    // ฟังก์ชันล้างข้อมูล
-    function clearQuizAnswers() {
-        if(!isExamStarted) return;
-        document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
-        document.querySelectorAll('textarea').forEach(t => t.value = '');
-    }
-
-    // 1. ตรวจสอบเบราว์เซอร์
-    const ua = navigator.userAgent.toLowerCase();
-    if (ua.includes('line/') || ua.includes('fban/') || ua.includes('messenger/')) {
-        document.getElementById('app-warning').style.display = 'block';
-        document.getElementById('intro').style.display = 'none';
-    }
-
-    // 2. ระบบกันโกง (สลับแท็บ/ย่อจอ)
+    // ระบบกันโกง
     document.addEventListener("visibilitychange", () => {
         if (document.hidden && isExamStarted) {
-            clearQuizAnswers();
-            alert("⚠️ คุณออกจากหน้าต่างข้อสอบ! คำตอบถูกล้างแล้ว");
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            document.querySelectorAll('textarea').forEach(t => t.value = '');
+            alert("⚠️ คุณออกจากหน้าจอ! คำตอบถูกล้างแล้ว");
         }
     });
 
-    // 2.1 ระบบกันโกง (ออกจาก Fullscreen)
     document.addEventListener("fullscreenchange", () => {
         if (!document.fullscreenElement && isExamStarted) {
-            clearQuizAnswers();
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            document.querySelectorAll('textarea').forEach(t => t.value = '');
             alert("⚠️ คุณออกจากโหมดเต็มหน้าจอ! คำตอบถูกล้างแล้ว");
         }
     });
@@ -96,7 +100,7 @@
         document.documentElement.requestFullscreen().catch(e => {});
     }
 
-    // 3. ข้อมูลข้อสอบ
+    // ข้อมูลและตรรกะเดิม (เหมือนเดิมทุกประการ)
     const quizData = [
         { q: "คำถามใดเกี่ยวกับหญิงโบราณที่เพิงผาถ้ำลอด ที่วิทยาศาสตร์ 'ไม่สามารถ' หาคำตอบได้จากหลักฐาน?", a: ["บุคคลนี้มีเพศใด?", "บุคคลนี้เสียชีวิตอายุเท่าใด?", "บุคคลนี้มีความเชื่อเรื่องโลกหลังความตายหรือไม่?", "บุคคลนี้มีความสูงเท่าใด?"], correct: 2, exp: "เรื่องความเชื่อไม่สามารถตรวจสอบด้วยหลักฐานเชิงประจักษ์" },
         { q: "ทฤษฎีอะตอมของ ดาลตัน ที่ถูกทอมสันปรับเปลี่ยนเมื่อพบอิเล็กตรอน บ่งชี้เรื่องใด?", a: ["ทฤษฎีอดีตไม่น่าเชื่อถือ", "ความรู้คงทนแต่เปลี่ยนได้เมื่อมีหลักฐานใหม่", "แนวคิดอะตอมเปลี่ยนไปเรื่อยๆ", "วิทยาศาสตร์ขึ้นอยู่กับจินตนาการ"], correct: 1, exp: "ความรู้เปลี่ยนแปลงได้เสมอเมื่อมีหลักฐานใหม่ที่ดีกว่า"},
@@ -145,7 +149,7 @@
         document.getElementById('result').style.display = 'block';
         document.getElementById('result').innerHTML = resultHtml;
         document.getElementById('quizForm').style.display = 'none';
-        isExamStarted = false; // จบการสอบ
+        isExamStarted = false; 
         window.scrollTo(0, 0);
     }
 </script>
