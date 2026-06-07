@@ -2,30 +2,22 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>แบบทดสอบ ธรรมชาติของวิทยาศาสตร์</title>
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Sarabun', sans-serif; background-color: #f4f7f6; padding: 20px; color: #333; }
         .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
         .header { text-align: center; border-bottom: 2px solid #0056b3; margin-bottom: 30px; }
-        
         #quiz-content { display: none; }
         #app-warning { display: none; padding: 20px; background: #fff3cd; border: 2px solid #ffeeba; border-radius: 8px; text-align: center; }
-        
         .question-block { margin-bottom: 25px; padding: 20px; background: #ffffff; border: 1px solid #eee; border-radius: 8px; }
         .question-text { font-weight: 600; margin-bottom: 15px; font-size: 1.1em; color: #0056b3; }
-        
         .options label { display: block; margin-bottom: 10px; padding: 12px 15px; background: #f9f9f9; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
         .options label:hover { background-color: #eef6ff; border-color: #0056b3; }
-        
         textarea { width: 100%; height: 120px; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
-        button { display: block; width: 100%; padding: 15px; background: #0056b3; color: white; border: none; border-radius: 5px; font-size: 18px; font-weight: 600; cursor: pointer; }
-        button:hover { background: #004494; }
-        
+        button { display: block; width: 100%; padding: 15px; background: #0056b3; color: white; border: none; border-radius: 5px; font-size: 18px; cursor: pointer; }
         #result { display: none; margin-top: 30px; }
-        .feedback-box { margin: 15px 0; padding: 15px; border-radius: 5px; border-left: 4px solid #ddd; background: #fff; }
-        .score-box { text-align: center; font-size: 26px; font-weight: bold; padding: 20px; background: #d4edda; margin-bottom: 20px; border-radius: 5px; }
+        .feedback-box { margin: 10px 0; padding: 15px; border-left: 4px solid #ddd; background: #fff; }
     </style>
 </head>
 <body>
@@ -36,20 +28,16 @@
         <p>โรงเรียนทุ่งเสลี่ยมชนูปถัมภ์</p>
     </div>
 
-    <!-- ส่วนแจ้งเตือนหากเปิดผ่าน LINE/FB -->
     <div id="app-warning">
-        <h2 style="color: #856404;">⚠️ กรุณาเปิดผ่านเบราว์เซอร์หลัก</h2>
-        <p>ตรวจพบว่าคุณเปิดผ่าน LINE หรือ Facebook ทำให้ระบบไม่สามารถทำงานได้</p>
-        <p><strong>วิธีแก้ไข:</strong> กดที่จุด 3 จุดมุมขวาบน แล้วเลือก <strong>"เปิดในเบราว์เซอร์ (Open in Browser)"</strong></p>
+        <h2>⚠️ กรุณาเปิดผ่านเบราว์เซอร์หลัก</h2>
+        <p>ตรวจพบว่าคุณเปิดผ่าน LINE หรือ Facebook ทำให้ระบบทำงานไม่สมบูรณ์</p>
     </div>
 
-    <!-- ส่วนเริ่มทำข้อสอบ -->
     <div id="intro">
-        <p><b>คำแนะนำ:</b> เมื่อเริ่มทำ ระบบจะเข้าสู่โหมดเต็มหน้าจอ และจะมีการแจ้งเตือนหากสลับหน้าต่าง</p>
+        <p><b>ข้อควรระวัง:</b> หากคุณสลับหน้าต่าง ย่อหน้าจอ หรือ <b>"ออกจากโหมดเต็มหน้าจอ"</b> คำตอบทั้งหมดของคุณจะถูกล้างทันที!</p>
         <button onclick="startExam()">เริ่มทำข้อสอบ</button>
     </div>
 
-    <!-- ส่วนข้อสอบ -->
     <div id="quiz-content">
         <form id="quizForm">
             <div id="mcq-container"></div>
@@ -65,27 +53,44 @@
             <button type="button" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน</button>
         </form>
     </div>
-
     <div id="result"></div>
 </div>
 
 <script>
-    // 1. ตรวจสอบการเปิดผ่าน LINE/Messenger
-    function checkBrowser() {
-        const ua = navigator.userAgent.toLowerCase();
-        if (ua.includes('line/') || ua.includes('fban/') || ua.includes('messenger/')) {
-            document.getElementById('app-warning').style.display = 'block';
-            document.getElementById('intro').style.display = 'none';
-        }
-    }
-    checkBrowser();
+    let isExamStarted = false;
 
-    // 2. ระบบกันโกง
+    // ฟังก์ชันล้างข้อมูล
+    function clearQuizAnswers() {
+        if(!isExamStarted) return;
+        document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        document.querySelectorAll('textarea').forEach(t => t.value = '');
+    }
+
+    // 1. ตรวจสอบเบราว์เซอร์
+    const ua = navigator.userAgent.toLowerCase();
+    if (ua.includes('line/') || ua.includes('fban/') || ua.includes('messenger/')) {
+        document.getElementById('app-warning').style.display = 'block';
+        document.getElementById('intro').style.display = 'none';
+    }
+
+    // 2. ระบบกันโกง (สลับแท็บ/ย่อจอ)
     document.addEventListener("visibilitychange", () => {
-        if (document.hidden) alert("⚠️ คำเตือน: คุณออกจากหน้าต่างข้อสอบ! ระบบได้บันทึกการกระทำนี้แล้ว");
+        if (document.hidden && isExamStarted) {
+            clearQuizAnswers();
+            alert("⚠️ คุณออกจากหน้าต่างข้อสอบ! คำตอบถูกล้างแล้ว");
+        }
+    });
+
+    // 2.1 ระบบกันโกง (ออกจาก Fullscreen)
+    document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement && isExamStarted) {
+            clearQuizAnswers();
+            alert("⚠️ คุณออกจากโหมดเต็มหน้าจอ! คำตอบถูกล้างแล้ว");
+        }
     });
 
     function startExam() {
+        isExamStarted = true;
         document.getElementById('intro').style.display = 'none';
         document.getElementById('quiz-content').style.display = 'block';
         document.documentElement.requestFullscreen().catch(e => {});
@@ -93,21 +98,24 @@
 
     // 3. ข้อมูลข้อสอบ
     const quizData = [
-        { q: "คำถามใดเกี่ยวกับหญิงโบราณที่เพิงผาถ้ำลอด ที่วิทยาศาสตร์ 'ไม่สามารถ' หาคำตอบได้จากหลักฐาน?", a: ["บุคคลนี้มีเพศใด?", "บุคคลนี้เสียชีวิตอายุเท่าใด?", "บุคคลนี้มีความเชื่อเรื่องโลกหลังความตายหรือไม่?", "บุคคลนี้มีความสูงเท่าใด?"], correct: 2, exp: "เรื่องความเชื่อไม่สามารถตรวจสอบด้วยหลักฐานเชิงประจักษ์[cite: 1]" },
-        { q: "ทฤษฎีอะตอมของ ดาลตัน ที่ถูกทอมสันปรับเปลี่ยนเมื่อพบอิเล็กตรอน บ่งชี้เรื่องใด?", a: ["ทฤษฎีอดีตไม่น่าเชื่อถือ", "ความรู้คงทนแต่เปลี่ยนได้เมื่อมีหลักฐานใหม่", "แนวคิดอะตอมเปลี่ยนไปเรื่อยๆ", "วิทยาศาสตร์ขึ้นอยู่กับจินตนาการ"], correct: 1, exp: "ความรู้เปลี่ยนแปลงได้เสมอเมื่อมีหลักฐานใหม่ที่ดีกว่า[cite: 1]"},
-        { q: "การทดสอบด้วยคาร์บอน-14 คือขั้นตอนใดในกระบวนการสืบเสาะ?", a: ["การตั้งสมมติฐาน", "การจำลองภาพ", "การเก็บข้อมูลหลักฐานเชิงประจักษ์", "การเปรียบเทียบรูปหน้า"], correct: 2, exp: "การใช้เครื่องมือตรวจวัดคือการเก็บข้อมูลหลักฐาน[cite: 1]"},
-        { q: "การไม่ตัดข้อมูลที่ขัดแย้งทิ้งแต่ใช้สร้างคำอธิบายใหม่ (รัทเธอร์ฟอร์ด) สะท้อนจิตวิทยาศาสตร์เรื่องใด?", a: ["การเห็นคุณค่าวิทยาศาสตร์", "การใช้หลักฐานเชิงประจักษ์", "การไม่แอบอ้างผลงาน", "การทำงานร่วมกัน"], correct: 1, exp: "เขาเชื่อมั่นในหลักฐานที่พบจากการทดลอง[cite: 1]"},
-        { q: "หากตรวจ DNA แล้วพบว่าโครงกระดูกไม่เกี่ยวข้องกับประชากรไทยเลย ควรทำอย่างไร?", a: ["ยอมรับข้อเท็จจริงและสร้างคำอธิบายใหม่", "ประนีประนอมข้อมูล", "ปิดบังไว้", "สรุปว่าเครื่องมือเสีย"], correct: 0, exp: "วิทยาศาสตร์ยึดถือหลักฐานเป็นสำคัญ[cite: 1]"},
-        { q: "การที่หลายหน่วยงานร่วมมือกัน สะท้อนธรรมชาติวิทยาศาสตร์เรื่องใด?", a: ["การตั้งคำถาม", "วิทยาศาสตร์ตอบไม่ได้ทุกเรื่อง", "อัจฉริยะคนเดียว", "กิจกรรมของมนุษยชาติที่ไร้พรมแดน"], correct: 3, exp: "วิทยาศาสตร์เป็นงานระดับสากล[cite: 1]"},
-        { q: "ข้อใดคือ 'ข้อมูลจากการสังเกตหรือการวัด'?", a: ["เพศหญิง", "อายุตอนตาย", "การอพยพจากแอฟริกา", "ความลึกของชั้นดินที่ขุดพบ"], correct: 3, exp: "ความลึกคือค่าที่วัดได้จริงจากพื้นที่[cite: 1]"},
-        { q: "แชดวิกค้นพบนิวตรอนได้อย่างไร?", a: ["นำความขัดแย้งเรื่องมวลมาวิเคราะห์", "ไม่ยอมรับทฤษฎีรุ่นพี่", "ใช้กล้องจุลทรรศน์", "ทีมวิจัยใหญ่กว่า"], correct: 0, exp: "เขาใช้เหตุผลจากมวลที่ขัดแย้งกันมาสร้างแนวคิด[cite: 1]"},
-        { q: "การต่อชิ้นส่วนกระดูกเพื่อสร้างแบบจำลอง 3 มิติในคอมฯ ต้องใช้ทักษะใดมากที่สุด?", a: ["การตั้งคำถาม", "การสังเกต", "การสร้างคำอธิบายโดยอาศัยจินตนาการเชื่อมโยงกับหลักฐาน", "การรายงานข้อมูล"], correct: 2, exp: "ต้องอาศัยจินตนาการประกอบกับหลักฐาน[cite: 1]"},
-        { q: "เมื่อได้ยินข่าวเรื่องยาสมุนไพรรักษาสายตาสั้นหายขาด ควรทำอย่างไร?", a: ["ปฏิเสธทันที", "ทดลองใช้เอง", "สืบเสาะหาหลักฐานทางการแพทย์ก่อน", "แชร์ลงโซเชียล"], correct: 2, exp: "จิตวิทยาศาสตร์เน้นการตรวจสอบหลักฐาน[cite: 1]"}
+        { q: "คำถามใดเกี่ยวกับหญิงโบราณที่เพิงผาถ้ำลอด ที่วิทยาศาสตร์ 'ไม่สามารถ' หาคำตอบได้จากหลักฐาน?", a: ["บุคคลนี้มีเพศใด?", "บุคคลนี้เสียชีวิตอายุเท่าใด?", "บุคคลนี้มีความเชื่อเรื่องโลกหลังความตายหรือไม่?", "บุคคลนี้มีความสูงเท่าใด?"], correct: 2, exp: "เรื่องความเชื่อไม่สามารถตรวจสอบด้วยหลักฐานเชิงประจักษ์" },
+        { q: "ทฤษฎีอะตอมของ ดาลตัน ที่ถูกทอมสันปรับเปลี่ยนเมื่อพบอิเล็กตรอน บ่งชี้เรื่องใด?", a: ["ทฤษฎีอดีตไม่น่าเชื่อถือ", "ความรู้คงทนแต่เปลี่ยนได้เมื่อมีหลักฐานใหม่", "แนวคิดอะตอมเปลี่ยนไปเรื่อยๆ", "วิทยาศาสตร์ขึ้นอยู่กับจินตนาการ"], correct: 1, exp: "ความรู้เปลี่ยนแปลงได้เสมอเมื่อมีหลักฐานใหม่ที่ดีกว่า"},
+        { q: "การทดสอบด้วยคาร์บอน-14 คือขั้นตอนใดในกระบวนการสืบเสาะ?", a: ["การตั้งสมมติฐาน", "การจำลองภาพ", "การเก็บข้อมูลหลักฐานเชิงประจักษ์", "การเปรียบเทียบรูปหน้า"], correct: 2, exp: "การใช้เครื่องมือตรวจวัดคือการเก็บข้อมูลหลักฐาน"},
+        { q: "การไม่ตัดข้อมูลที่ขัดแย้งทิ้งแต่ใช้สร้างคำอธิบายใหม่ (รัทเธอร์ฟอร์ด) สะท้อนจิตวิทยาศาสตร์เรื่องใด?", a: ["การเห็นคุณค่าวิทยาศาสตร์", "การใช้หลักฐานเชิงประจักษ์", "การไม่แอบอ้างผลงาน", "การทำงานร่วมกัน"], correct: 1, exp: "เขาเชื่อมั่นในหลักฐานที่พบจากการทดลอง"},
+        { q: "หากตรวจ DNA แล้วพบว่าโครงกระดูกไม่เกี่ยวข้องกับประชากรไทยเลย ควรทำอย่างไร?", a: ["ยอมรับข้อเท็จจริงและสร้างคำอธิบายใหม่", "ประนีประนอมข้อมูล", "ปิดบังไว้", "สรุปว่าเครื่องมือเสีย"], correct: 0, exp: "วิทยาศาสตร์ยึดถือหลักฐานเป็นสำคัญ"},
+        { q: "การที่หลายหน่วยงานร่วมมือกัน สะท้อนธรรมชาติวิทยาศาสตร์เรื่องใด?", a: ["การตั้งคำถาม", "วิทยาศาสตร์ตอบไม่ได้ทุกเรื่อง", "อัจฉริยะคนเดียว", "กิจกรรมของมนุษยชาติที่ไร้พรมแดน"], correct: 3, exp: "วิทยาศาสตร์เป็นงานระดับสากล"},
+        { q: "ข้อใดคือ 'ข้อมูลจากการสังเกตหรือการวัด'?", a: ["เพศหญิง", "อายุตอนตาย", "การอพยพจากแอฟริกา", "ความลึกของชั้นดินที่ขุดพบ"], correct: 3, exp: "ความลึกคือค่าที่วัดได้จริงจากพื้นที่"},
+        { q: "แชดวิกค้นพบนิวตรอนได้อย่างไร?", a: ["นำความขัดแย้งเรื่องมวลมาวิเคราะห์", "ไม่ยอมรับทฤษฎีรุ่นพี่", "ใช้กล้องจุลทรรศน์", "ทีมวิจัยใหญ่กว่า"], correct: 0, exp: "เขาใช้เหตุผลจากมวลที่ขัดแย้งกันมาสร้างแนวคิด"},
+        { q: "การต่อชิ้นส่วนกระดูกเพื่อสร้างแบบจำลอง 3 มิติในคอมฯ ต้องใช้ทักษะใดมากที่สุด?", a: ["การตั้งคำถาม", "การสังเกต", "การสร้างคำอธิบายโดยอาศัยจินตนาการเชื่อมโยงกับหลักฐาน", "การรายงานข้อมูล"], correct: 2, exp: "ต้องอาศัยจินตนาการประกอบกับหลักฐาน"},
+        { q: "เมื่อได้ยินข่าวเรื่องยาสมุนไพรรักษาสายตาสั้นหายขาด ควรทำอย่างไร?", a: ["ปฏิเสธทันที", "ทดลองใช้เอง", "สืบเสาะหาหลักฐานทางการแพทย์ก่อน", "แชร์ลงโซเชียล"], correct: 2, exp: "จิตวิทยาศาสตร์เน้นการตรวจสอบหลักฐาน"}
     ];
 
     const container = document.getElementById('mcq-container');
     quizData.forEach((data, index) => {
-        let optionsHtml = data.a.map((opt, i) => `<label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>`).join('');
+        let options = data.a.map((opt, i) => ({ text: opt, correct: (i === data.correct) }));
+        options.sort(() => Math.random() - 0.5);
+        let correctIdx = options.findIndex(o => o.correct);
+        let optionsHtml = options.map((opt, i) => `<label><input type="radio" name="q${index}" value="${i}" data-correct="${correctIdx}"> ${opt.text}</label>`).join('');
         container.innerHTML += `<div class="question-block"><div class="question-text">${index+1}. ${data.q}</div><div class="options">${optionsHtml}</div></div>`;
     });
 
@@ -119,28 +127,25 @@
     function submitQuiz() {
         let totalScore = 0;
         let resultHtml = "<h2>สรุปผลคะแนน</h2>";
-        
         quizData.forEach((data, index) => {
             const selected = document.querySelector(`input[name="q${index}"]:checked`);
             if(!selected) return alert(`กรุณาตอบข้อ ${index+1}`);
-            if(parseInt(selected.value) === data.correct) {
+            if(parseInt(selected.value) === parseInt(selected.getAttribute('data-correct'))) {
                 totalScore++;
                 resultHtml += `<div class='feedback-box' style='border-left:4px solid green;'>ข้อ ${index+1}: <b>ถูก!</b> ${data.exp}</div>`;
             } else {
                 resultHtml += `<div class='feedback-box' style='border-left:4px solid red;'>ข้อ ${index+1}: <b>ผิด</b> ${data.exp}</div>`;
             }
         });
-
         const sub1 = evaluateSubjective(document.getElementById('subj1').value, ['ไม่แบ่งแยก', 'ร่วมมือ', 'สากล', 'ข้ามชาติ', 'ไม่มีขอบเขต']);
         const sub2 = evaluateSubjective(document.getElementById('subj2').value, ['หลักฐาน', 'ประจักษ์', 'ทดลอง', 'ยอมรับ', 'ทฤษฎี']);
-        
         totalScore += (sub1.score + sub2.score);
         resultHtml = `<div class='score-box'>คะแนนรวม: ${totalScore} / 20</div>` + resultHtml;
         resultHtml += `<div class='feedback-box'>อัตนัยประเมิน: ${sub1.score+sub2.score}/10 คะแนน</div>`;
-
         document.getElementById('result').style.display = 'block';
         document.getElementById('result').innerHTML = resultHtml;
         document.getElementById('quizForm').style.display = 'none';
+        isExamStarted = false; // จบการสอบ
         window.scrollTo(0, 0);
     }
 </script>
